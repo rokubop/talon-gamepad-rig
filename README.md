@@ -75,6 +75,8 @@ state.left_trigger                                     # current trigger value
 
 See `tests/` for comprehensive examples.
 
+The rig can be called from any thread. One lock covers its frame loop and every call, and `.then()` and stop callbacks run after it's let go.
+
 ## Installation
 
 ### Dependencies

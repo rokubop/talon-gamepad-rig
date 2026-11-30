@@ -11,6 +11,7 @@ Example usage:
 
 from typing import Optional
 import os
+import threading
 import time
 
 # Module-level references (set by _build_classes)
@@ -22,6 +23,7 @@ LayerType = None
 
 _core = None
 _global_state = None
+_global_state_lock = threading.Lock()
 _initialized = False
 
 
@@ -63,9 +65,10 @@ app.register("ready", _on_ready)
 def _get_global_state():
     """Get or create the global gamepad state"""
     global _global_state
-    if _global_state is None:
-        _global_state = GamepadState()
-    return _global_state
+    with _global_state_lock:
+        if _global_state is None:
+            _global_state = GamepadState()
+        return _global_state
 
 
 class StopHandle:
@@ -185,10 +188,11 @@ class Rig:
         from .contracts import validate_timing
         ms = validate_timing(ms, 'ms', method='reverse') if ms is not None else None
 
-        if ms is not None:
-            self._emit_reverse_copies(ms, easing)
+        with self._state._locked():
+            if ms is not None:
+                self._emit_reverse_copies(ms, easing)
 
-        self._reverse_all_directions()
+            self._reverse_all_directions()
 
     def _emit_reverse_copies(self, ms: float, easing: str = "linear"):
         """Emit decay copies of stick layers for smooth reverse transition.
@@ -415,8 +419,9 @@ def reset_rig():
 
     if _global_state is not None:
         try:
-            _global_state.stop(transition_ms=0)
-            _global_state._stop_frame_loop()
+            with _global_state._locked():
+                _global_state.stop(transition_ms=0)
+                _global_state._stop_frame_loop()
         except Exception:
             pass
         _global_state = None

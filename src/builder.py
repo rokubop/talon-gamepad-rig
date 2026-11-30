@@ -487,19 +487,20 @@ class GamepadBuilder:
         """Validate and execute the builder"""
         self._executed = True
 
-        # Special case: revert-only call (e.g. gamepad.layer("name").revert(ms))
-        if self.config.operator is None:
-            if self.config.revert_ms is not None:
-                self.gamepad_state.trigger_revert(self.config.layer_name, self.config.revert_ms, self.config.revert_easing)
+        with self.gamepad_state._locked():
+            # Special case: revert-only call (e.g. gamepad.layer("name").revert(ms))
+            if self.config.operator is None:
+                if self.config.revert_ms is not None:
+                    self.gamepad_state.trigger_revert(self.config.layer_name, self.config.revert_ms, self.config.revert_easing)
+                    return
                 return
-            return
 
-        # Normal execution: validate, calculate, and add builder
-        self.config.validate_mode(self._mark_invalid)
-        self._calculate_rate_durations()
+            # Normal execution: validate, calculate, and add builder
+            self.config.validate_mode(self._mark_invalid)
+            self._calculate_rate_durations()
 
-        active = GamepadActiveBuilder(self.config, self.gamepad_state, self.is_base_layer)
-        self.gamepad_state.add_builder(active)
+            active = GamepadActiveBuilder(self.config, self.gamepad_state, self.is_base_layer)
+            self.gamepad_state.add_builder(active)
 
     def _calculate_rate_durations(self):
         """Calculate durations from rate parameters"""

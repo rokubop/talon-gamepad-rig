@@ -41,6 +41,7 @@ def _build_classes(core):
             self._base_left_trigger: float = 0.0
             self._base_right_trigger: float = 0.0
 
+        @core.locked
         def __repr__(self) -> str:
             lines = [
                 "GamepadState:",
@@ -61,24 +62,28 @@ def _build_classes(core):
         # ========================================================================
 
         @property
+        @core.locked
         def left_stick(self):
             """Get current left stick position (base + all layers)"""
             lt, _, _, _ = self._compute_current_state()
             return clamp_stick_vec2(lt)
 
         @property
+        @core.locked
         def right_stick(self):
             """Get current right stick position (base + all layers)"""
             _, rt, _, _ = self._compute_current_state()
             return clamp_stick_vec2(rt)
 
         @property
+        @core.locked
         def left_trigger(self) -> float:
             """Get current left trigger value (base + all layers)"""
             _, _, lt, _ = self._compute_current_state()
             return clamp_trigger_value(lt)
 
         @property
+        @core.locked
         def right_trigger(self) -> float:
             """Get current right trigger value (base + all layers)"""
             _, _, _, rt = self._compute_current_state()
@@ -97,6 +102,7 @@ def _build_classes(core):
         # STOP / RESET (abstract impl)
         # ========================================================================
 
+        @core.locked
         def trigger_stop(self, trigger: str, transition_ms: Optional[float] = None, easing: str = "linear"):
             """Stop a single trigger and remove all its layers.
 
@@ -165,6 +171,7 @@ def _build_classes(core):
 
                 self._flush_to_hardware()
 
+        @core.locked
         def stick_stop(self, stick: str, transition_ms: Optional[float] = None, easing: str = "linear"):
             """Stop a single stick and remove all its layers.
 
@@ -237,6 +244,7 @@ def _build_classes(core):
 
                 self._flush_to_hardware()
 
+        @core.locked
         def stop(self, transition_ms: Optional[float] = None, easing: str = "linear"):
             """Stop all gamepad activity"""
             if transition_ms is not None and transition_ms > 0:
@@ -326,6 +334,7 @@ def _build_classes(core):
             # Apply neutral state to gamepad
             self._apply_to_hardware(Vec2(0, 0), Vec2(0, 0), 0.0, 0.0)
 
+        @core.locked
         def reset(self):
             """Reset everything to default state"""
             self.stop()
@@ -335,6 +344,7 @@ def _build_classes(core):
         # TRIGGER REVERT (override to add subproperty)
         # ========================================================================
 
+        @core.locked
         def trigger_revert(self, layer_name: str, revert_ms: Optional[float] = None, easing: str = "linear"):
             """Trigger revert on a layer - gamepad override adds subproperty to config"""
             if layer_name not in self._layer_groups:
@@ -598,8 +608,7 @@ def _build_classes(core):
             # Apply to hardware (single batch update)
             self._apply_to_hardware(lt, rt, ltrig, rtrig)
 
-            # Stop if nothing active
-            self._stop_frame_loop_if_done()
+            # The loop stops itself if nothing's active, after callbacks run
 
         def _bake_group_to_base(self, group):
             """Bake base layer group's value into base state"""
@@ -652,6 +661,7 @@ def _build_classes(core):
             elif prop == "right_trigger":
                 self._base_right_trigger = clamp_trigger_value(float(current_value))
 
+        @core.locked
         def bake_all(self):
             """Flatten all layers into base state, then clear all layers"""
             lt, rt, ltrig, rtrig = self._compute_current_state()
