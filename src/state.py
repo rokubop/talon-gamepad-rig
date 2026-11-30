@@ -153,7 +153,7 @@ def _build_classes(core):
                     if trigger in str(key):
                         _, _, _, cron_job = self._debounce_pending[key]
                         if cron_job is not None:
-                            self._cancel_cron(cron_job)
+                            self._cancel_timer(cron_job)
                         del self._debounce_pending[key]
 
                 has_active = False
@@ -226,7 +226,7 @@ def _build_classes(core):
                     if stick in str(key):
                         _, _, _, cron_job = self._debounce_pending[key]
                         if cron_job is not None:
-                            self._cancel_cron(cron_job)
+                            self._cancel_timer(cron_job)
                         del self._debounce_pending[key]
 
                 # Stop frame loop if nothing else is active
@@ -319,7 +319,7 @@ def _build_classes(core):
             # Cancel debounces
             for key, (_, _, _, cron_job) in self._debounce_pending.items():
                 if cron_job is not None:
-                    self._cancel_cron(cron_job)
+                    self._cancel_timer(cron_job)
             self._debounce_pending.clear()
 
             # Clear all layers
