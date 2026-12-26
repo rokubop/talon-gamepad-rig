@@ -18,7 +18,7 @@
   ],
   "dependencies": {
     "talon-rig-core": {
-      "min_version": "0.6.5",
+      "min_version": "0.7.0",
       "namespace": "user.rig_core",
       "github": "https://github.com/rokubop/talon-rig-core"
     },
@@ -74,7 +74,7 @@
   },
   "validateDependencies": true,
   "_generator": "talon-pack",
-  "_generatorVersion": "3.3.1",
+  "_generatorVersion": "3.3.2",
   "_generatorRequiresVersionAction": true,
   "_generatorStrictNamespace": true,
   "_generatorFrozenFields": []

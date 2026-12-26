@@ -81,7 +81,7 @@ The rig can be called from any thread. One lock covers its frame loop and every 
 
 ### Dependencies
 
-- [**talon-rig-core**](https://github.com/rokubop/talon-rig-core) (v0.6.5+)
+- [**talon-rig-core**](https://github.com/rokubop/talon-rig-core) (v0.7.0+)
 - [**vgamepad**](https://pypi.org/project/vgamepad/) (Python package)
 
 ### 1. Install Python Packages
